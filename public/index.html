@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#102535"><title>M9R · Maquette privée</title>
+<style>*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100svh;color:#edf5fa;background:#102535;font:16px/1.5 system-ui,sans-serif;padding:24px}main{width:min(100%,400px)}header{display:flex;align-items:center;gap:12px;color:#7fe6d1;font:600 13px ui-monospace,monospace;letter-spacing:.1em}h1{font-size:clamp(30px,8vw,40px);line-height:1.15;letter-spacing:-.04em;margin:28px 0 12px}p{color:#c3d6e3;margin:0 0 26px}input,button{font:inherit;border:1px solid #8199a9;border-radius:10px;width:100%;padding:14px 12px}input{background:#1b3444;color:#fff;margin:6px 0 14px}button{background:#83e5d1;font-weight:700;color:#0f2c33;cursor:pointer}button:disabled{opacity:.6}label{font-weight:600}small{display:block;color:#abc6d4;margin-top:18px}#msg{margin-top:14px;color:#ffd691;font-size:15px}</style></head>
+<body><main><header><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="7" y="17" width="26" height="20" rx="5"/><path d="M12 17V11a8 8 0 1 1 16 0v6M20 24v6"/></svg> M9R &nbsp; / &nbsp; ACCÈS PRIVÉ</header>
+<h1>Maquette moteur</h1><p>Ouvre ton lien privé ou saisis la clé d’accès pour consulter les circuits et les photos.</p>
+<form id="gate"><label for="key">Clé d’accès</label><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required><button id="submit">Ouvrir la maquette 3D</button></form>
+<div id="msg" role="status"></div><small>La maquette se déchiffre sur cet appareil. Conserve ta clé en lieu sûr.</small></main>
+<script>
+const gate=document.getElementById('gate'),keyField=document.getElementById('key'),msg=document.getElementById('msg'),btn=document.getElementById('submit');
+async function openPrivate(code){
+ btn.disabled=true;msg.textContent='Ouverture en cours…';
+ try{
+ if(!crypto.subtle)throw Error('https');
+ if(!/^[A-Za-z0-9_-]{43}$/.test(code))throw Error('key');
+ const raw=Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+ const key=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
+ const res=await fetch('./moteur-6858896a3c.bin',{cache:'no-store',referrerPolicy:'no-referrer'});
+ if(!res.ok)throw Error('net');
+ const bytes=new Uint8Array(await res.arrayBuffer());
+ const page=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12)));
+ if(!page.startsWith('<!doctype html>'))throw Error('key');
+ keyField.value='';document.open();document.write(page);document.close();
+ }catch(e){btn.disabled=false;msg.textContent=e.message==='https'?'Ouvre le lien sécurisé en HTTPS.':e.message==='net'||e.name==='TypeError'?'Chargement impossible. Vérifie ta connexion et réessaie.':'La clé ne correspond pas. Vérifie le lien privé ou la clé.'}
+}
+gate.onsubmit=e=>{e.preventDefault();openPrivate(keyField.value.trim())};
+const codeFromLink=location.hash.slice(1);
+if(codeFromLink){history.replaceState(null,'',location.pathname);openPrivate(codeFromLink)}
+</script></body></html>
