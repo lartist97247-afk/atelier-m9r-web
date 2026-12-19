@@ -14,7 +14,7 @@ async function openPrivate(code){
  if(!/^[A-Za-z0-9_-]{43}$/.test(code))throw Error('key');
  const raw=Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
  const key=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
- const res=await fetch('./moteur-388537871f.bin',{cache:'no-store',referrerPolicy:'no-referrer'});
+ const res=await fetch('./moteur-beeaa8a0e5.bin',{cache:'no-store',referrerPolicy:'no-referrer'});
  if(!res.ok)throw Error('net');
  const bytes=new Uint8Array(await res.arrayBuffer());
  const page=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12)));
